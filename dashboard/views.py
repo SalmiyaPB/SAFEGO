@@ -1,7 +1,9 @@
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render, redirect, get_object_or_404
 from transport.models import Driver, Route, Bus, Student, Announcement, Parent
-from datetime import date, datetime
+from django.utils import timezone
+from datetime import date, datetime, timedelta
+
 
 @login_required
 def admin_dashboard(request):
@@ -20,7 +22,9 @@ def admin_dashboard(request):
         'total_drivers': Driver.objects.count(),
         'total_routes': Route.objects.count(),
         'total_students': Student.objects.count(),
-        'announcements': Announcement.objects.order_by('-date_posted')[:3]
+        'announcements': Announcement.objects.filter(
+            date_posted__gte=timezone.now() - timedelta(hours=24)
+        ).order_by('-date_posted')
     }
 
     return render(request, 'dashboard/admin_dashboard.html', context)
@@ -100,10 +104,15 @@ def parent_dashboard(request):
             'attendance': records
         })
 
-    announcements = Announcement.objects.order_by('-date_posted')[:5]
+
+    announcements = Announcement.objects.filter(
+        date_posted__gte=timezone.now() - timedelta(hours=24)
+    ).order_by('-date_posted')
 
     return render(request, 'dashboard/parent_dashboard.html', {
         'students_data': attendance_data,
         'announcements': announcements
     })
+
+
 
