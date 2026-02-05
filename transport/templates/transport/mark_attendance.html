@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container">
+    <h2>Mark Student Attendance</h2>
+
+    {% if students %}
+        <form method="post">
+            {% csrf_token %}
+            {% for student in students %}
+                <div style="margin-bottom: 15px;">
+                    <span>{{ student.name }}</span>
+                    <button type="submit" name="student_id" value="{{ student.id }}">
+                        Mark Entered
+                    </button>
+                </div>
+            {% endfor %}
+        </form>
+    {% else %}
+        <p>No students assigned to this bus.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="login-center">
+    <div class="login-container">
+        <h2>{% if edit_mode %}Edit Bus Stop{% else %}Add Bus Stop{% endif %}</h2>
+        <form method="post">
+            {% csrf_token %}
+
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <div style="color: #ff6b6b; font-size: 13px;">{{ field.errors.0 }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            {% if edit_mode %}
+            <button type="submit" class="btn-post">Update Bus Stop</button>
+            {% else %}
+            <button type="submit" class="btn-post">Add Bus Stop</button>
+            {% endif %}
+
+            {% if edit_mode %}
+            <a href="{% url 'add_bus_stop' %}" class="btn-cancel"
+                style="text-decoration: none; display: inline-block; text-align: center; margin-top: 10px;">Cancel</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="login-container management-table-container">
+        <h2>Existing Bus Stops</h2>
+        <table class="dashboard-table" style="width: 100%; border-collapse: collapse; margin-top: 1rem; color: white;">
+            <thead>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.2); text-align: left;">
+                    <th style="padding: 10px;">Name</th>
+                    <th style="padding: 10px;">Route</th>
+                    <th style="padding: 10px;">Arrival Time</th>
+                    <th style="padding: 10px; text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for stop in bus_stops %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <td style="padding: 10px;">{{ stop.name }}</td>
+                    <td style="padding: 10px;">{{ stop.route.route_name }}</td>
+                    <td style="padding: 10px;">{{ stop.arrival_time|default:"N/A" }}</td>
+                    <td style="padding: 10px; text-align: right;">
+                        <a href="{% url 'edit_bus_stop' stop.id %}" style="color: #4dabf7;" title="Edit"><i
+                                class="fas fa-edit"></i></a>
+                        <a href="{% url 'delete_bus_stop' stop.id %}" style="color: #ff6b6b; margin-left: 15px;"
+                            onclick="return confirm('Are you sure?')" title="Delete"><i class="fas fa-trash"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="padding: 20px; text-align: center;">No bus stops found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

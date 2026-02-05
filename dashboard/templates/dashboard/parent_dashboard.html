@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="padding: 120px 20px 40px; max-width: 1200px; margin: 0 auto;">
+    <div class="dashboard-header" style="margin-bottom: 40px; text-align: center;">
+        <h2 class="dashboard-title">Welcome, {{ user.username }}</h2>
+        <p class="dashboard-subtitle">Parent Dashboard | Monitoring your children's safe travel</p>
+    </div>
+
+    <!-- Announcements Section -->
+    <div class="announcement-section" style="margin-bottom: 50px;">
+        <h3 class="section-title"
+            style="margin-bottom: 25px; text-align: left; display: flex; align-items: center; color: white; font-size: 1.5rem;">
+            <i class="fas fa-bullhorn" style="margin-right: 12px; color: #ffb703;"></i> School Announcements
+        </h3>
+        {% if announcements %}
+        <div class="dashboard-grid"
+            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px;">
+            {% for announcement in announcements %}
+            <div class="dashboard-card"
+                style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 20px; padding: 25px; text-align: left; box-shadow: 0 8px 32px rgba(0,0,0,0.2);">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px;">
+                    <h4 style="font-size: 19px; color: #ffb703; margin: 0; font-weight: 700;">{{ announcement.title }}
+                    </h4>
+                    <div style="text-align: right;">
+                        <span style="font-size: 12px; opacity: 0.8; color: white; display: block;">
+                            {{ announcement.date_posted|date:"d M Y" }}
+                        </span>
+                        <span style="font-size: 11px; opacity: 0.6; color: white; display: block;">
+                            at {{ announcement.date_posted|date:"h:i A" }}
+                        </span>
+                    </div>
+                </div>
+                <p style="font-size: 15px; color: #f0f0f0; line-height: 1.6; margin: 0;">{{ announcement.content }}</p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div
+            style="background: rgba(255, 255, 255, 0.05); border-radius: 15px; padding: 40px; text-align: center; border: 1px solid rgba(255,255,255,0.1);">
+            <p style="opacity: 0.7; color: white; font-style: italic;">No new announcements from school administration.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Attendance Section -->
+    <h3 class="section-title"
+        style="margin-bottom: 25px; text-align: left; display: flex; align-items: center; color: white; font-size: 1.5rem;">
+        <i class="fas fa-user-check" style="margin-right: 12px; color: #4dabf7;"></i> Children's Daily Attendance
+    </h3>
+
+    {% if students_data %}
+    {% for data in students_data %}
+    <div class="student-attendance-card"
+        style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 20px; padding: 30px; margin-bottom: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.25);">
+        <div
+            style="border-bottom: 2px solid rgba(255,255,255,0.1); padding-bottom: 20px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h3 style="margin: 0; color: #4dabf7; font-size: 26px; font-weight: 800;">{{ data.student.name }}</h3>
+                <div style="margin-top: 8px; display: flex; align-items: center; gap: 15px;">
+                    <span
+                        style="background: rgba(255, 183, 3, 0.15); color: #ffb703; padding: 6px 14px; border-radius: 8px; font-size: 14px; font-weight: 600;">
+                        <i class="fas fa-bus-alt" style="margin-right: 6px;"></i> Assigned Bus: <strong>
+                            {{ data.student.bus.bus_number|default:"Not Assigned" }}
+                        </strong>
+                    </span>
+                </div>
+            </div>
+            <div style="text-align: right;">
+                <div style="font-size: 24px; font-weight: 900; color: #4dabf7;">{{ data.attendance.count }}</div>
+                <div
+                    style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.6; color: white;">
+                    Total Records</div>
+            </div>
+        </div>
+
+        <div class="glass-table-container" style="overflow-x: auto; border-radius: 12px;">
+            <table class="glass-table"
+                style="width: 100%; border-collapse: separate; border-spacing: 0 8px; color: white;">
+                <thead>
+                    <tr
+                        style="text-align: left; color: rgba(255,255,255,0.6); font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">
+                        <th style="padding: 15px;">Date</th>
+                        <th style="padding: 15px;">Boarding (Pickup)</th>
+                        <th style="padding: 15px;">De-boarding (Drop)</th>
+                        <th style="padding: 15px; text-align: center;">Journey Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in data.attendance %}
+                    <tr style="background: rgba(255,255,255,0.03); transition: all 0.2s;">
+                        <td
+                            style="padding: 15px; border-top-left-radius: 10px; border-bottom-left-radius: 10px; font-weight: 600;">
+                            {{ record.date|date:"l, d M Y" }}
+                        </td>
+                        <td style="padding: 15px;">
+                            {% if record.pickup_time %}
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="color: #51cf66; font-weight: 700; font-size: 16px;">
+                                    {{ record.pickup_time|time:"h:i A" }}
+                                </span>
+                                <span style="font-size: 11px; opacity: 0.6;">Bus Boarded</span>
+                            </div>
+                            {% else %}
+                            <span style="color: rgba(255,255,255,0.2); font-style: italic;">Not Recorded</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 15px;">
+                            {% if record.drop_time %}
+                            <div style="display: flex; flex-direction: column;">
+                                <span style="color: #4dabf7; font-weight: 700; font-size: 16px;">
+                                    {{ record.drop_time|time:"h:i A" }}
+                                </span>
+                                <span style="font-size: 11px; opacity: 0.6;">Reached Destination</span>
+                            </div>
+                            {% else %}
+                            <span style="color: rgba(255,255,255,0.2); font-style: italic;">In Progress</span>
+                            {% endif %}
+                        </td>
+                        <td
+                            style="padding: 15px; text-align: center; border-top-right-radius: 10px; border-bottom-right-radius: 10px;">
+                            {% if record.pickup_time and record.drop_time %}
+                            <span
+                                style="background: rgba(81, 207, 102, 0.2); color: #51cf66; padding: 8px 16px; border-radius: 30px; font-size: 13px; font-weight: bold; display: inline-block;">
+                                <i class="fas fa-check-double" style="margin-right: 5px;"></i> Safely Arrived
+                            </span>
+                            {% elif record.pickup_time %}
+                            <span
+                                style="background: rgba(255, 183, 3, 0.2); color: #ffb703; padding: 8px 16px; border-radius: 30px; font-size: 13px; font-weight: bold; display: inline-block;">
+                                <i class="fas fa-running" style="margin-right: 5px;"></i> In Transit
+                            </span>
+                            {% else %}
+                            <span
+                                style="background: rgba(255, 255, 255, 0.1); color: #adb5bd; padding: 8px 16px; border-radius: 30px; font-size: 13px; font-weight: bold; display: inline-block;">
+                                <i class="fas fa-user-clock" style="margin-right: 5px;"></i> Awaiting
+                            </span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 40px; opacity: 0.5; color: white;">
+                            No travel records found for this student.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div
+        style="background: rgba(255, 255, 255, 0.05); border-radius: 20px; padding: 60px; text-align: center; border: 2px dashed rgba(255,255,255,0.15);">
+        <i class="fas fa-users-slash" style="font-size: 56px; color: rgba(255,255,255,0.15); margin-bottom: 25px;"></i>
+        <h2 style="color: white; margin-bottom: 12px; font-weight: 700;">No Students Linked</h2>
+        <p style="opacity: 0.7; color: white; max-width: 500px; margin: 0 auto; line-height: 1.6;">Your account is not
+            currently linked to any student records. Please contact the school's transport office to associate your
+            children with this account.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="login-center">
+    <div class="login-container">
+        <h2>{% if edit_mode %}Edit Bus{% else %}Add Bus{% endif %}</h2>
+        <form method="post">
+            {% csrf_token %}
+
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <div style="color: #ff6b6b; font-size: 13px; margin-top: 5px;">{{ field.errors.0 }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            {% if edit_mode %}
+            <button type="submit" class="btn-post">Update Bus</button>
+            {% else %}
+            <button type="submit" class="btn-post">Add Bus</button>
+            {% endif %}
+
+            {% if edit_mode %}
+            <a href="{% url 'add_bus' %}" class="btn-cancel"
+                style="text-decoration: none; display: inline-block; text-align: center; margin-top: 10px;">Cancel</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="login-container management-table-container">
+        <h2>Existing Buses</h2>
+        <table class="dashboard-table" style="width: 100%; border-collapse: collapse; margin-top: 1rem; color: white;">
+            <thead>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.2); text-align: left;">
+                    <th style="padding: 10px;">Bus Number</th>
+                    <th style="padding: 10px;">Capacity</th>
+                    <th style="padding: 10px;">Driver</th>
+                    <th style="padding: 10px; text-align: right;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for bus in buses %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <td style="padding: 10px;">{{ bus.bus_number }}</td>
+                    <td style="padding: 10px;">{{ bus.capacity }}</td>
+                    <td style="padding: 10px;">{{ bus.driver.user.username|default:"N/A" }}</td>
+                    <td style="padding: 10px; text-align: right;">
+                        <a href="{% url 'edit_bus' bus.id %}" style="color: #4dabf7;" title="Edit"><i
+                                class="fas fa-edit"></i></a>
+                        <a href="{% url 'delete_bus' bus.id %}" style="color: #ff6b6b; margin-left: 15px;"
+                            onclick="return confirm('Are you sure?')" title="Delete"><i class="fas fa-trash"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="padding: 20px; text-align: center;">No buses found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

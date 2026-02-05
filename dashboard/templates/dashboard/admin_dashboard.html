@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="admin-dashboard">
+
+    <div class="dashboard-header">
+        <h2 class="dashboard-title">Admin Dashboard</h2>
+        <p class="dashboard-subtitle">Overview of school transportation system</p>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon icon-bus">
+                <i class="fas fa-bus"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_buses }}</h3>
+                <p>Total Buses</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon icon-route">
+                <i class="fas fa-route"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_routes }}</h3>
+                <p>Active Routes</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon icon-driver">
+                <i class="fas fa-id-card"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_drivers }}</h3>
+                <p>Drivers</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon icon-student">
+                <i class="fas fa-user-graduate"></i>
+            </div>
+            <div class="stat-info">
+                <h3>{{ total_students }}</h3>
+                <p>Students</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Section -->
+    <h3 class="section-title">Quick Actions</h3>
+    <div class="dashboard-grid">
+
+        <a href="{% url 'add_driver' %}" class="dashboard-card action-card">
+            <div class="card-icon"><i class="fas fa-user-tie"></i></div>
+            <h3>Manage Drivers</h3>
+            <p>Assign drivers to buses</p>
+        </a>
+
+        <a href="{% url 'add_bus' %}" class="dashboard-card action-card">
+            <div class="card-icon"><i class="fas fa-bus-alt"></i></div>
+            <h3>Manage Buses</h3>
+            <p>Add, edit, or remove fleet</p>
+        </a>
+
+        <a href="{% url 'add_route' %}" class="dashboard-card action-card">
+            <div class="card-icon"><i class="fas fa-map-marked-alt"></i></div>
+            <h3>Manage Routes</h3>
+            <p>Setup pickup & drop points</p>
+        </a>
+
+        <a href="{% url 'add_bus_stop' %}" class="dashboard-card action-card">
+            <div class="card-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <h3>Manage Bus Stops</h3>
+            <p>Define points along routes</p>
+        </a>
+
+        <a href="{% url 'add_student' %}" class="dashboard-card action-card">
+            <div class="card-icon"><i class="fas fa-user-graduate"></i></div>
+            <h3>Manage Students</h3>
+            <p>Add and assign students</p>
+        </a>
+
+        <a href="{% url 'add_parent' %}" class="dashboard-card action-card">
+            <div class="card-icon"><i class="fas fa-users"></i></div>
+            <h3>Manage Parents</h3>
+            <p>Connect students to parents</p>
+        </a>
+
+    </div>
+
+    <!-- Announcement Form Section (New) -->
+    <div class="announcement-section">
+        <h3 class="section-title">Post Announcement</h3>
+        <div class="announcement-form-container">
+            <form method="POST">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" name="title" placeholder="e.g. Bus 5 delay..." required>
+                </div>
+                <div class="form-group">
+                    <label>Message</label>
+                    <textarea name="content" rows="4" placeholder="Type your announcement here..." required></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel">Cancel</button>
+                    <button type="submit" class="btn-post">Post Announcement</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Recent Announcements Log -->
+    <div class="announcement-log"
+        style="margin-top: 50px; background: rgba(255, 255, 255, 0.05); border-radius: 20px; padding: 30px; border: 1px solid rgba(255,255,255,0.1);">
+        <h3 class="section-title" style="margin-top: 0; color: #ffb703; display: flex; align-items: center;">
+            <i class="fas fa-history" style="margin-right: 12px;"></i> Recent Activity
+        </h3>
+        {% if announcements %}
+        <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 20px;">
+            {% for announcement in announcements %}
+            <div
+                style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 12px; border-left: 4px solid #ffb703;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <strong style="color: #ffb703; font-size: 16px;">{{ announcement.title|truncatechars:50 }}</strong>
+                    <span style="font-size: 12px; opacity: 0.6; color: white;">
+                        <i class="far fa-clock"></i> Posted at {{ announcement.date_posted|date:"h:i A" }}
+                    </span>
+                </div>
+                <p style="margin: 0; font-size: 14px; color: rgba(255,255,255,0.8); line-height: 1.5;">
+                    {{ announcement.content }}
+                </p>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p style="opacity: 0.5; color: white; text-align: center; padding: 20px;">No announcement history yet.</p>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container" style="padding: 100px 20px 40px; max-width: 1200px; margin: 0 auto;">
+    <div class="dashboard-header" style="margin-bottom: 30px; text-align: center;">
+        <h2 class="dashboard-title">Driver Dashboard</h2>
+        <p class="dashboard-subtitle">Bus: {{ bus.bus_number|default:"Not Assigned" }} | Managing Students</p>
+    </div>
+
+    <div class="glass-table-container" style="overflow-x: auto; border-radius: 15px;">
+        <table class="glass-table"
+            style="width: 100%; border-collapse: separate; border-spacing: 0 10px; color: white;">
+            <thead>
+                <tr style="text-align: left; color: rgba(255,255,255,0.7); font-size: 14px;">
+                    <th style="padding: 15px;">Student Name</th>
+                    <th style="padding: 15px; text-align: center;">Boarding (Pickup)</th>
+                    <th style="padding: 15px; text-align: center;">De-boarding (Drop)</th>
+                    <th style="padding: 15px; text-align: center;">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in students_data %}
+                <tr style="background: rgba(255,255,255,0.05); transition: all 0.3s;">
+                    <td style="padding: 20px; border-top-left-radius: 10px; border-bottom-left-radius: 10px;">
+                        <div style="font-weight: 700; font-size: 16px; color: #4dabf7;">{{ item.student.name }}</div>
+                        <div style="font-size: 12px; opacity: 0.6;">Stop: {{ item.student.bus_stop|default:"Default" }}
+                        </div>
+                    </td>
+
+                    <td style="padding: 20px; text-align: center;">
+                        {% if item.attendance.pickup_time %}
+                        <div
+                            style="color: #51cf66; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                            <i class="fas fa-check-circle"></i> {{ item.attendance.pickup_time|time:"h:i A" }}
+                            <form method="POST" style="margin: 0; display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="student_id" value="{{ item.student.id }}">
+                                <input type="hidden" name="action" value="undo_pickup">
+                                <button type="submit"
+                                    style="background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 14px; padding: 0;"
+                                    title="Edit/Undo Pickup">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </form>
+                        </div>
+                        <div style="font-size: 11px; opacity: 0.7;">Marked Done</div>
+                        {% else %}
+                        <form method="POST" style="margin: 0;">
+                            {% csrf_token %}
+                            <input type="hidden" name="student_id" value="{{ item.student.id }}">
+                            <input type="hidden" name="action" value="pickup">
+                            <button type="submit" class="btn-small btn-pickup"
+                                style="background: #51cf66; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                                <i class="fas fa-bus"></i> Mark Pickup
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+
+                    <td style="padding: 20px; text-align: center;">
+                        {% if item.attendance.drop_time %}
+                        <div
+                            style="color: #4dabf7; font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; gap: 10px;">
+                            <i class="fas fa-home"></i> {{ item.attendance.drop_time|time:"h:i A" }}
+                            <form method="POST" style="margin: 0; display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="student_id" value="{{ item.student.id }}">
+                                <input type="hidden" name="action" value="undo_drop">
+                                <button type="submit"
+                                    style="background: none; border: none; color: #ff6b6b; cursor: pointer; font-size: 14px; padding: 0;"
+                                    title="Edit/Undo Drop">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                            </form>
+                        </div>
+                        <div style="font-size: 11px; opacity: 0.7;">Marked Done</div>
+                        {% else %}
+                        <form method="POST" style="margin: 0;">
+                            {% csrf_token %}
+                            <input type="hidden" name="student_id" value="{{ item.student.id }}">
+                            <input type="hidden" name="action" value="drop">
+                            <button type="submit" class="btn-small btn-drop"
+                                style="background: #4dabf7; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600;"
+                                {% if not item.attendance.pickup_time %}disabled title="Mark pickup first"
+                                style="opacity: 0.5; cursor: not-allowed;" {% endif %}>
+                                <i class="fas fa-map-marker-alt"></i> Mark Drop
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+
+                    <td
+                        style="padding: 20px; text-align: center; border-top-right-radius: 10px; border-bottom-right-radius: 10px;">
+                        {% if item.attendance.pickup_time and item.attendance.drop_time %}
+                        <span style="color: #51cf66;"><i class="fas fa-check-double"></i> Complete</span>
+                        {% elif item.attendance.pickup_time %}
+                        <span style="color: #ffb703;"><i class="fas fa-clock"></i> In Transit</span>
+                        {% else %}
+                        <span style="color: #adb5bd;"><i class="fas fa-minus-circle"></i> Awaiting</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 50px; opacity: 0.6; color: white;">
+                        <i class="fas fa-user-slash" style="font-size: 40px; display: block; margin-bottom: 20px;"></i>
+                        No students assigned to your bus today.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

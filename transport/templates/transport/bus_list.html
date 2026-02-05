@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h2>Bus Management</h2>
+<a href="{% url 'add_bus' %}">Add New Bus</a>
+
+<table>
+    <tr>
+        <th>Bus Number</th>
+        <th>Route</th>
+        <th>Action</th>
+    </tr>
+    {% for bus in buses %}
+    <tr>
+        <td>{{ bus.bus_number }}</td>
+        <td>{{ bus.route }}</td>
+        <td>
+            <a href="{% url 'delete_bus' bus.id %}">Delete</a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}
